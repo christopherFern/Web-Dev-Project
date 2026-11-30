@@ -6,6 +6,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    test: {
+      environment: "jsdom",
+      globals: true,
+      include: ["src/**/*.test.jsx"],
+    },
     server: {
       proxy: {
         "/api/tmdb/": {
