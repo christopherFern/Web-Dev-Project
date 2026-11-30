@@ -451,3 +451,109 @@ nav a:focus {
   outline: 2px solid var(--text-primary);
   outline-offset: 3px;
 }
+
+.movie-section {
+  display: block;
+}
+.movie-carousel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.movie-grid {
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  scroll-snap-type: x mandatory;
+  overflow: hidden;
+}
+.movie-card {
+  flex: 0 0 150px;
+  scroll-snap-align: start;
+}
+.carousel-button {
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--text-secondary);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.movie-card img,
+.poster-fallback {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--border-radius);
+}
+
+.poster-fallback {
+  display: grid;
+  place-items: center;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  text-align: center;
+}
+.movie-detail {
+  display: grid;
+  grid-template-columns: minmax(180px, 320px) 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.movie-detail img {
+  width: 100%;
+  border-radius: var(--border-radius);
+}
+
+.movie-detail-info {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+@media (max-width: 600px) {
+  .movie-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .movie-detail img {
+    max-width: 280px;
+  }
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-bottom: 1.25rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.back-link:hover {
+  background-color: var(--bg-surface-hover);
+  border-color: var(--accent-red);
+}
+
+.back-link:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+.movie-backdrop {
+  height: 300px;
+  margin-bottom: -2rem;
+  border-radius: var(--border-radius);
+  background-color: var(--bg-surface);
+  background-position: center 30%;
+  background-size: cover;
+}
