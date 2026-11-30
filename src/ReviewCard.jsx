@@ -7,7 +7,9 @@ export default function ReviewCard({ review }) {
     <article className="item-card review-card">
       <h3>{review.movieTitle}</h3>
       <p>{review.author}</p>
-      <p>Rating: {review.rating}/5</p>
+      <p>
+        {review.rating == null ? "No rating" : `Rating: ${review.rating}/5`}
+      </p>
 
       <button
         type="button"

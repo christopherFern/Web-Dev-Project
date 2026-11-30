@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchTmdb } from "./tmdb.js";
+import MovieReviews from "./movieReviews.jsx";
 
 export default function MovieDetailPage() {
   const { movieId } = useParams();
@@ -17,10 +18,7 @@ export default function MovieDetailPage() {
         setError("");
         setMovie(null);
 
-        const result = await fetchTmdb(
-          `/movie/${movieId}`,
-          controller.signal,
-        );
+        const result = await fetchTmdb(`/movie/${movieId}`, controller.signal);
         setMovie(result);
       } catch (requestError) {
         if (requestError.name !== "AbortError") {
@@ -52,28 +50,28 @@ export default function MovieDetailPage() {
     ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m`
     : null;
 
-    return (
+  return (
     <>
-        <Link className="back-link" to="/">
-            &larr; Back to movies
-        </Link>
-        <div
-          className="movie-backdrop"
-          aria-hidden="true"
-          style={
-            movie.backdrop_path
-              ? {
-                  backgroundImage: `linear-gradient(to bottom, transparent, var(--bg-main)), url(https://image.tmdb.org/t/p/w1280${movie.backdrop_path})`,
-                }
-              : undefined
-          }
-        />
-        <article className="movie-detail">
+      <Link className="back-link" to="/">
+        &larr; Back to movies
+      </Link>
+      <div
+        className="movie-backdrop"
+        aria-hidden="true"
+        style={
+          movie.backdrop_path
+            ? {
+                backgroundImage: `linear-gradient(to bottom, transparent, var(--bg-main)), url(https://image.tmdb.org/t/p/w1280${movie.backdrop_path})`,
+              }
+            : undefined
+        }
+      />
+      <article className="movie-detail">
         {movie.poster_path && (
-            <img
+          <img
             src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
             alt={`Poster for ${movie.title}`}
-            />
+          />
         )}
 
         <div className="movie-detail-info">
@@ -86,10 +84,13 @@ export default function MovieDetailPage() {
           {runtime && <p>{runtime}</p>}
           {movie.tagline && <p>{movie.tagline}</p>}
 
-          <p>TMDB rating: {movie.vote_average} / 10 ({movie.vote_count} votes)</p>
+          <p>
+            TMDB rating: {movie.vote_average} / 10 ({movie.vote_count} votes)
+          </p>
           <p>{movie.overview || "No overview is available."}</p>
         </div>
-        </article>
+      </article>
+      <MovieReviews key={movieId} movieId={movie.id} movieTitle={movie.title} />
     </>
-    );
+  );
 }
