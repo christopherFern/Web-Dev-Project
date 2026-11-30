@@ -656,3 +656,201 @@ nav a:focus {
   position: relative;
   z-index: 2;
 }
+
+/* ---------- WHERE TO WATCH */
+.watch-section,
+.add-to-list-box {
+  margin-top: 0.75rem;
+  padding: 1.25rem;
+  border-radius: var(--border-radius);
+  background-color: var(--bg-surface);
+  display: grid;
+  gap: 0.85rem;
+}
+
+.availability-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background-color: var(--bg-surface-hover);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.badge-theatre {
+  background-color: var(--accent-red);
+  border-color: transparent;
+}
+
+.provider-groups {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.provider-group h3 {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.4rem;
+}
+
+.provider-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.provider-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  background-color: var(--bg-main);
+  font-size: 0.85rem;
+}
+
+.provider-chip img {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+.justwatch-link {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.muted-text {
+  color: var(--text-secondary);
+}
+
+/* ---------- CUSTOM LISTS & DVD SHELVES */
+.shelf-section {
+  display: block;
+}
+
+.shelf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.shelf-header .shelf-title {
+  margin-bottom: 0;
+}
+
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.new-list-form,
+.quick-create-list {
+  display: flex;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 240px;
+}
+
+.new-list-form .search-input,
+.quick-create-list .search-input {
+  margin-top: 0;
+}
+
+.btn-primary {
+  padding: 0.65rem 1rem;
+  border: none;
+  border-radius: var(--border-radius);
+  background-color: var(--accent-red);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-red-hover);
+}
+
+.btn-subtle {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.btn-subtle:hover {
+  color: var(--text-primary);
+  border-color: var(--accent-red);
+}
+
+.list-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.list-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  background-color: var(--bg-main);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+.dvd-spine-wrapper {
+  position: relative;
+  flex: 0 0 45px;
+}
+
+.dvd-spine {
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spine-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 20;
+}
+
+.dvd-spine-wrapper:hover .spine-remove,
+.dvd-spine-wrapper:focus-within .spine-remove {
+  opacity: 1;
+}
