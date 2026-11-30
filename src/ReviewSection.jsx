@@ -1,4 +1,4 @@
-import ReviewCard from "./reviewCard.jsx";
+import ReviewCard from "./ReviewCard.jsx";
 
 export default function ReviewSection({ title, reviews }) {
   return (
