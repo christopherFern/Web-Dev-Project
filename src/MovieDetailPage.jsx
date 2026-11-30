@@ -40,13 +40,34 @@ export default function MovieDetailPage() {
   if (loading) return <p role="status">Loading movie details…</p>;
   if (error) return <p role="alert">{error}</p>;
   if (!movie) return null;
+  const releaseDate = movie.release_date
+    ? new Intl.DateTimeFormat("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }).format(new Date(`${movie.release_date}T00:00:00`))
+    : "Release date unavailable";
+
+  const runtime = movie.runtime
+    ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m`
+    : null;
 
     return (
     <>
         <Link className="back-link" to="/">
             &larr; Back to movies
         </Link>
-
+        <div
+          className="movie-backdrop"
+          aria-hidden="true"
+          style={
+            movie.backdrop_path
+              ? {
+                  backgroundImage: `linear-gradient(to bottom, transparent, var(--bg-main)), url(https://image.tmdb.org/t/p/w1280${movie.backdrop_path})`,
+                }
+              : undefined
+          }
+        />
         <article className="movie-detail">
         {movie.poster_path && (
             <img
@@ -56,10 +77,17 @@ export default function MovieDetailPage() {
         )}
 
         <div className="movie-detail-info">
-            <h1>{movie.title}</h1>
-            <p>{movie.release_date}</p>
-            <p>TMDB rating: {movie.vote_average} / 10</p>
-            <p>{movie.overview || "No overview is available."}</p>
+          <h1>{movie.title}</h1>
+          <p>{releaseDate}</p>
+
+          {movie.genres?.length > 0 && (
+            <p>{movie.genres.map((genre) => genre.name).join(" · ")}</p>
+          )}
+          {runtime && <p>{runtime}</p>}
+          {movie.tagline && <p>{movie.tagline}</p>}
+
+          <p>TMDB rating: {movie.vote_average} / 10 ({movie.vote_count} votes)</p>
+          <p>{movie.overview || "No overview is available."}</p>
         </div>
         </article>
     </>
