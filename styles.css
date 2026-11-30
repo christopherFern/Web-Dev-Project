@@ -557,3 +557,76 @@ nav a:focus {
   background-position: center 30%;
   background-size: cover;
 }
+
+/* ---------- MOVIE SEARCH */
+.search-section {
+  margin-top: 2rem;
+}
+
+.search-input {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--text-secondary);
+  border-radius: var(--border-radius);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.search-input:focus {
+  outline: 2px solid var(--accent-red);
+  border-color: transparent;
+}
+
+.search-results {
+  list-style: none;
+  margin-top: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--border-radius);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+}
+
+.search-results li + li {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.search-result-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.search-result-link:hover,
+.search-result-link:focus-visible {
+  background-color: var(--bg-surface-hover);
+  outline: none;
+}
+
+.search-result-poster {
+  width: 40px;
+  height: 60px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 4px;
+  font-size: 0.7rem;
+}
+
+.search-result-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-result-title {
+  font-weight: 600;
+}
+
+.search-result-year {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}

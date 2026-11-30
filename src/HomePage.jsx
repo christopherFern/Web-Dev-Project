@@ -6,6 +6,7 @@ import ReviewForm from "./ReviewForm.jsx";
 import { useEffect, useRef, useState } from "react";
 import { fetchTmdb } from "./tmdb.js";
 import { Link } from "react-router-dom";
+import MovieSearch from "./MovieSearch.jsx";
 
 const lists = [
   { id: 1, title: "List One" },
@@ -113,6 +114,8 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
 
   return (
     <>
+
+      <MovieSearch />
 
         <section className="movie-section" aria-labelledby="recent-heading">
           <h2 id="recent-heading">Recent Releases</h2>
