@@ -549,3 +549,11 @@ nav a:focus {
   outline: 2px solid var(--text-primary);
   outline-offset: 3px;
 }
+.movie-backdrop {
+  height: 300px;
+  margin-bottom: -2rem;
+  border-radius: var(--border-radius);
+  background-color: var(--bg-surface);
+  background-position: center 30%;
+  background-size: cover;
+}
