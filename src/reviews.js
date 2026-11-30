@@ -2,11 +2,12 @@
 export const userReviews = [
   {
     id: 1,
-    movieId: 1,
-    movieTitle: "Inception",
-    author: "User 1",
+    movieTitle: "Dune: Part Two",
+    tmdbId: 693134,
+    posterPath: "/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+    author: "Alex",
     rating: 5,
-    text: "Movie is the best shit I've ever seen",
+    text: "Incredible visuals and sound design...",
   },
   {
     id: 2,

@@ -6,8 +6,8 @@ import ReviewForm from "./ReviewForm.jsx";
 import { useEffect, useRef, useState } from "react";
 import { fetchTmdb } from "./tmdb.js";
 import { Link } from "react-router-dom";
-import CriticReviews from "./criticReviews.jsx";
 import MovieSearch from "./MovieSearch.jsx";
+import CriticReviews from "./criticReviews.jsx";
 
 const lists = [
   { id: 1, title: "List One" },
@@ -39,7 +39,10 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
         setLoadingMovies(true);
         setMovieError("");
 
-        const data = await fetchTmdb("/trending/movie/week", controller.signal);
+        const data = await fetchTmdb(
+          "/trending/movie/week",
+          controller.signal,
+        );
 
         if (!Array.isArray(data.results)) {
           throw new Error("TMDB returned an unexpected response.");
@@ -69,7 +72,10 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
         setLoadingRecent(true);
         setRecentError("");
 
-        const data = await fetchTmdb("/movie/now_playing", controller.signal);
+        const data = await fetchTmdb(
+          "/movie/now_playing",
+          controller.signal,
+        );
 
         if (!Array.isArray(data.results)) {
           throw new Error("TMDB returned an unexpected response.");
@@ -109,139 +115,96 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
 
   return (
     <>
+
       <MovieSearch />
 
-      <section className="movie-section" aria-labelledby="recent-heading">
-        <h2 id="recent-heading">Recent Releases</h2>
+        <section className="movie-section" aria-labelledby="recent-heading">
+          <h2 id="recent-heading">Recent Releases</h2>
 
-        {loadingRecent && <p role="status">Loading movies…</p>}
-        {recentError && <p role="alert">{recentError}</p>}
+          {loadingRecent && <p role="status">Loading movies…</p>}
+          {recentError && <p role="alert">{recentError}</p>}
 
-        {!loadingRecent && !recentError && (
-          <div className="movie-carousel">
-            <button
-              className="carousel-button"
-              type="button"
-              aria-label="Show previous recent movies"
-              aria-controls="recent-movies"
-              onClick={() => scrollMovies(-3, recentCarouselRef)}
-            >
-              &larr;
-            </button>
-            <div
-              className="movie-grid"
-              id="recent-movies"
-              ref={recentCarouselRef}
-              role="region"
-              aria-label="Recent movies"
-              tabIndex={0}
-            >
-              {recentMovies.map((movie) => (
-                <Link
-                  className="movie-card"
-                  key={movie.id}
-                  to={`/movies/${movie.id}`}
-                >
-                  {movie.poster_path ? (
-                    <img
-                      src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-                      alt={`Poster for ${movie.title}`}
-                    />
-                  ) : (
-                    <div className="poster-fallback">Poster unavailable</div>
-                  )}
-                </Link>
-              ))}
+          {!loadingRecent && !recentError && (
+            <div className="movie-carousel">
+              <button className="carousel-button" type="button" aria-label="Show previous recent movies" aria-controls="recent-movies" onClick={() => scrollMovies(-3, recentCarouselRef)}>
+                &larr;
+              </button>
+              <div className="movie-grid" id="recent-movies" ref={recentCarouselRef} role="region" aria-label="Recent movies" tabIndex={0}>
+                {recentMovies.map((movie) => (
+                  <Link className="movie-card" key={movie.id} to={`/movies/${movie.id}`}>
+                    {movie.poster_path ? (
+                      <img
+                        src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                        alt={`Poster for ${movie.title}`}
+                      />
+                    ) : (
+                      <div className="poster-fallback">Poster unavailable</div>
+                    )}
+                  </Link>
+                ))}
+              </div>
+              <button className="carousel-button" type="button" aria-label="Show next recent movies" aria-controls="recent-movies" onClick={() => scrollMovies(3, recentCarouselRef)}>
+                &rarr;
+              </button>
             </div>
-            <button
-              className="carousel-button"
-              type="button"
-              aria-label="Show next recent movies"
-              aria-controls="recent-movies"
-              onClick={() => scrollMovies(3, recentCarouselRef)}
-            >
-              &rarr; movies
-            </button>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
 
-      <section className="movie-section" aria-labelledby="trending-heading">
-        <h2 id="trending-heading">Trending this week</h2>
 
-        {loadingMovies && <p role="status">Loading movies…</p>}
-        {movieError && <p role="alert">{movieError}</p>}
+        <section className="movie-section" aria-labelledby="trending-heading">
+          <h2 id="trending-heading">Trending this week</h2>
 
-        {!loadingMovies && !movieError && (
-          <div className="movie-carousel">
-            <button
-              className="carousel-button"
-              type="button"
-              aria-label="Show previous trending movies"
-              aria-controls="trending-movies"
-              onClick={() => scrollMovies(-3, movieCarouselRef)}
-            >
-              &larr;
-            </button>
-            <div
-              className="movie-grid"
-              id="trending-movies"
-              ref={movieCarouselRef}
-              role="region"
-              aria-label="Trending movies"
-              tabIndex={0}
-            >
-              {apiMovies.map((movie) => (
-                <Link
-                  className="movie-card"
-                  key={movie.id}
-                  to={`/movies/${movie.id}`}
-                >
-                  {movie.poster_path ? (
-                    <img
-                      src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-                      alt={`Poster for ${movie.title}`}
-                    />
-                  ) : (
-                    <div className="poster-fallback">Poster unavailable</div>
-                  )}
-                </Link>
-              ))}
+          {loadingMovies && <p role="status">Loading movies…</p>}
+          {movieError && <p role="alert">{movieError}</p>}
+
+          {!loadingMovies && !movieError && (
+            <div className="movie-carousel">
+              <button className="carousel-button" type="button" aria-label="Show previous trending movies" aria-controls="trending-movies" onClick={() => scrollMovies(-3, movieCarouselRef)}>
+                &larr;
+              </button>
+              <div className="movie-grid" id="trending-movies" ref={movieCarouselRef} role="region" aria-label="Trending movies" tabIndex={0}>
+                {apiMovies.map((movie) => (
+                  <Link className="movie-card" key={movie.id} to={`/movies/${movie.id}`}>
+                    {movie.poster_path ? (
+                      <img
+                        src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                        alt={`Poster for ${movie.title}`}
+                      />
+                    ) : (
+                      <div className="poster-fallback">Poster unavailable</div>
+                    )}
+                  </Link>
+                ))}
+              </div>
+              <button className="carousel-button" type="button" aria-label="Show next trending movies" aria-controls="trending-movies" onClick={() => scrollMovies(3, movieCarouselRef)}>
+                &rarr;
+              </button>
             </div>
-            <button
-              className="carousel-button"
-              type="button"
-              aria-label="Show next trending movies"
-              aria-controls="trending-movies"
-              onClick={() => scrollMovies(3, movieCarouselRef)}
-            >
-              &rarr;
-            </button>
-          </div>
+          )}
+        </section>
+
+        <div className="section-news">LATEST MOVIE NEWS &amp; UPDATES</div>
+
+        <br />
+        <br />
+
+        <ReviewForm movies={movies} onAddReview={addReview} />
+        {saveFailed && (
+          <p role="status">
+            Your review is visible, but this browser could not save it for
+            later.
+          </p>
         )}
-      </section>
+        <ReviewSection
+          title="Popular User Reviews This Week"
+          reviews={[...reviews, ...userReviews]}
+        />
 
-      <div className="section-news">LATEST MOVIE NEWS &amp; UPDATES</div>
+        <CriticReviews reviews={criticReviews} />
 
-      <br />
-      <br />
+        <HomeSection title="Popular Lists" items={lists} />
 
-      <ReviewForm movies={movies} onAddReview={addReview} />
-      {saveFailed && (
-        <p role="status">
-          Your review is visible, but this browser could not save it for later.
-        </p>
-      )}
-      <ReviewSection
-        title="Popular User Reviews This Week"
-        reviews={[...reviews, ...userReviews]}
-      />
-
-      <CriticReviews reviews={criticReviews} />
-
-      <HomeSection title="Popular Lists" items={lists} />
-
-      <HomeSection title="Upcoming Removals & Additions" items={updates} />
+        <HomeSection title="Upcoming Removals & Additions" items={updates} />
     </>
   );
 }
