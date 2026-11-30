@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import ReviewSection from "./reviewSection.jsx";
+import ReviewSection from "./ReviewSection.jsx";
 import { fetchTmdb } from "./tmdb.js";
 
 export default function MovieReviews({ movieId, movieTitle }) {

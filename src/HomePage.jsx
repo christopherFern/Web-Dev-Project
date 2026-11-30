@@ -1,5 +1,5 @@
 import HomeSection from "./HomeSection.jsx";
-import ReviewSection from "./reviewSection.jsx";
+import ReviewSection from "./ReviewSection.jsx";
 import { userReviews, criticReviews } from "./reviews.js";
 import { movies } from "./movies.js";
 import ReviewForm from "./ReviewForm.jsx";
@@ -109,37 +109,49 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
 
   return (
     <>
-
       <MovieSearch />
 
-        <section className="movie-section" aria-labelledby="recent-heading">
-          <h2 id="recent-heading">Recent Releases</h2>
+      <section className="movie-section" aria-labelledby="recent-heading">
+        <h2 id="recent-heading">Recent Releases</h2>
 
-          {loadingRecent && <p role="status">Loading movies…</p>}
-          {recentError && <p role="alert">{recentError}</p>}
+        {loadingRecent && <p role="status">Loading movies…</p>}
+        {recentError && <p role="alert">{recentError}</p>}
 
-          {!loadingRecent && !recentError && (
-            <div className="movie-carousel">
-              <button className="carousel-button" type="button" aria-label="Show previous recent movies" aria-controls="recent-movies" onClick={() => scrollMovies(-3, recentCarouselRef)}>
-                &larr;
-              </button>
-              <div className="movie-grid" id="recent-movies" ref={recentCarouselRef} role="region" aria-label="Recent movies" tabIndex={0}>
-                {recentMovies.map((movie) => (
-                  <Link className="movie-card" key={movie.id} to={`/movies/${movie.id}`}>
-                    {movie.poster_path ? (
-                      <img
-                        src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-                        alt={`Poster for ${movie.title}`}
-                      />
-                    ) : (
-                      <div className="poster-fallback">Poster unavailable</div>
-                    )}
-                  </Link>
-                ))}
-              </div>
-              <button className="carousel-button" type="button" aria-label="Show next recent movies" aria-controls="recent-movies" onClick={() => scrollMovies(3, recentCarouselRef)}>
-                &rarr;
-              </button>
+        {!loadingRecent && !recentError && (
+          <div className="movie-carousel">
+            <button
+              className="carousel-button"
+              type="button"
+              aria-label="Show previous recent movies"
+              aria-controls="recent-movies"
+              onClick={() => scrollMovies(-3, recentCarouselRef)}
+            >
+              &larr;
+            </button>
+            <div
+              className="movie-grid"
+              id="recent-movies"
+              ref={recentCarouselRef}
+              role="region"
+              aria-label="Recent movies"
+              tabIndex={0}
+            >
+              {recentMovies.map((movie) => (
+                <Link
+                  className="movie-card"
+                  key={movie.id}
+                  to={`/movies/${movie.id}`}
+                >
+                  {movie.poster_path ? (
+                    <img
+                      src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                      alt={`Poster for ${movie.title}`}
+                    />
+                  ) : (
+                    <div className="poster-fallback">Poster unavailable</div>
+                  )}
+                </Link>
+              ))}
             </div>
             <button
               className="carousel-button"
@@ -148,7 +160,7 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
               aria-controls="recent-movies"
               onClick={() => scrollMovies(3, recentCarouselRef)}
             >
-              &rarr;
+              &rarr; movies
             </button>
           </div>
         )}
