@@ -630,3 +630,29 @@ nav a:focus {
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
+
+.review-card {
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.review-movie-link {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+/* Makes the whole card clickable without nesting buttons inside <a> */
+.review-movie-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.review-card button {
+  position: relative;
+  z-index: 2;
+}
