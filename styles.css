@@ -378,7 +378,7 @@ nav a:focus {
 .review-text {
   font-weight: normal;
   overflow-wrap: anywhere;
-  white-space: pre-wrap; 
+  white-space: pre-wrap;
 }
 
 /* review buttons */
@@ -556,4 +556,13 @@ nav a:focus {
   background-color: var(--bg-surface);
   background-position: center 30%;
   background-size: cover;
+}
+
+/* movie reviews */
+.critic-reviews ul {
+  padding-left: 1.25rem;
+}
+
+.critic-reviews a {
+  color: var(--text-primary);
 }

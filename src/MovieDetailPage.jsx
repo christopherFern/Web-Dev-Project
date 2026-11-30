@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchTmdb } from "./tmdb.js";
 import MovieReviews from "./movieReviews.jsx";
+import CriticReviews from "./criticReviews.jsx";
+import { criticReviews } from "./reviews.js";
 
 export default function MovieDetailPage() {
   const { movieId } = useParams();
@@ -91,6 +93,9 @@ export default function MovieDetailPage() {
         </div>
       </article>
       <MovieReviews key={movieId} movieId={movie.id} movieTitle={movie.title} />
+      <CriticReviews
+        reviews={criticReviews.filter((review) => review.movieId === movie.id)}
+      />
     </>
   );
 }
