@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { fetchTmdb } from "./tmdb.js";
 import { Link } from "react-router-dom";
 import MovieSearch from "./MovieSearch.jsx";
+import CriticReviews from "./criticReviews.jsx";
 
 const lists = [
   { id: 1, title: "List One" },
@@ -199,10 +200,7 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
           reviews={[...reviews, ...userReviews]}
         />
 
-        <ReviewSection
-          title="Popular Critic Reviews This Week"
-          reviews={criticReviews}
-        />
+        <CriticReviews reviews={criticReviews} />
 
         <HomeSection title="Popular Lists" items={lists} />
 

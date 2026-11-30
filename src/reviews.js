@@ -29,27 +29,21 @@ export const userReviews = [
 
 export const criticReviews = [
   {
-    id: 4,
-    movieId: 1,
+    movieId: 27205,
     movieTitle: "Inception",
-    author: "Critic 1",
-    rating: 4,
-    text: "THIS SHIT SUCKS! kinda",
+    author: "Roger Ebert",
+    url: "https://www.rogerebert.com/reviews/inception-2010",
   },
   {
-    id: 5,
-    movieId: 2,
+    movieId: 157336,
     movieTitle: "Interstellar",
-    author: "Critic 2",
-    rating: 4,
-    text: "Boomer typa movie",
+    author: "Matt Zoller Seitz",
+    url: "https://www.rogerebert.com/reviews/interstellar-2014",
   },
   {
-    id: 6,
-    movieId: 3,
+    movieId: 155,
     movieTitle: "The Dark Knight",
-    author: "Critic 3",
-    rating: 5,
-    text: "AVENGERS DOOMSDAY LEVEL OF SHIT",
+    author: "Roger Ebert",
+    url: "https://www.rogerebert.com/reviews/the-dark-knight-2008",
   },
 ];

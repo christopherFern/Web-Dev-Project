@@ -854,3 +854,12 @@ nav a:focus {
 .dvd-spine-wrapper:focus-within .spine-remove {
   opacity: 1;
 }
+
+/* movie reviews */
+.critic-reviews ul {
+  padding-left: 1.25rem;
+}
+
+.critic-reviews a {
+  color: var(--text-primary);
+}
