@@ -8,6 +8,7 @@ import { fetchTmdb } from "./tmdb.js";
 import { Link } from "react-router-dom";
 import MovieSearch from "./MovieSearch.jsx";
 import CriticReviews from "./criticReviews.jsx";
+import { fetchTmdb } from "./tmdb.js";
 
 const lists = [
   { id: 1, title: "List One" },
