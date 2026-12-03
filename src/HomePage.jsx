@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { fetchTmdb } from "./tmdb.js";
 import { Link } from "react-router-dom";
 import MovieSearch from "./MovieSearch.jsx";
+import { fetchMovieArticles } from "./gdelt.js";
 
 const lists = [
   { id: 1, title: "List One" },
@@ -20,6 +21,21 @@ const updates = [
   { id: 3, title: "Update Three" },
 ];
 
+const NEWS_TITLE_MAX_LENGTH = 100;
+
+function truncateNewsTitle(title) {
+  const characters = Array.from(title.trim());
+
+  if (characters.length <= NEWS_TITLE_MAX_LENGTH) {
+    return characters.join("");
+  }
+
+  return `${characters
+    .slice(0, NEWS_TITLE_MAX_LENGTH - 1)
+    .join("")
+    .trimEnd()}…`;
+}
+
 export default function HomePage({ reviews, addReview, saveFailed }) {
   const [apiMovies, setApiMovies] = useState([]);
   const [loadingMovies, setLoadingMovies] = useState(true);
@@ -29,7 +45,9 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
   const [recentMovies, setRecentMovies] = useState([]);
   const [loadingRecent, setLoadingRecent] = useState(true);
   const [recentError, setRecentError] = useState("");
-
+  const [newsArticles, setNewsArticles] = useState([]);
+  const [loadingNews, setLoadingNews] = useState(true);
+  const [newsError, setNewsError] = useState("");
   useEffect(() => {
     const controller = new AbortController();
 
@@ -93,6 +111,31 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
     }
 
     loadRecentMovies();
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadNews() {
+      try {
+        setLoadingNews(true);
+        setNewsError("");
+
+        const articles = await fetchMovieArticles(controller.signal);
+        setNewsArticles(articles);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setNewsError(error.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoadingNews(false);
+        }
+      }
+    }
+
+    loadNews();
     return () => controller.abort();
   }, []);
 
@@ -182,7 +225,45 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
           )}
         </section>
 
-        <div className="section-news">LATEST MOVIE NEWS &amp; UPDATES</div>
+        <section className="section-news" aria-labelledby="latest-news-heading">
+          <h2 id="latest-news-heading">Latest Movie News</h2>
+
+          {loadingNews && <p role="status">Loading news…</p>}
+          {newsError && <p role="alert">{newsError}</p>}
+
+          {!loadingNews && !newsError && newsArticles.length === 0 && (
+            <p>No recent movie news was found.</p>
+          )}
+
+          {newsArticles.length > 0 && (
+            <div
+              className="content-area news-content-area"
+              role="region"
+              aria-label="Latest movie news articles"
+              tabIndex={0}
+            >
+              {newsArticles.map((article) => (
+                <article className="news-article" key={article.url}>
+                  {article.socialimage && (
+                    <img src={article.socialimage} alt="" />
+                  )}
+                  <p>{article.domain}</p>
+                  <h3>
+                    <a
+                      href={article.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={article.title}
+                      title={article.title}
+                    >
+                      {truncateNewsTitle(article.title)}
+                    </a>
+                  </h3>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
 
         <br />
         <br />
