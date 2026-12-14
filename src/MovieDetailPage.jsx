@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchTmdb } from "./tmdb.js";
 import MovieReviews from "./movieReviews.jsx";
+import MovieVaultReviews from "./MovieVaultReviews.jsx";
 import CriticReviews from "./criticReviews.jsx";
 import { criticReviews } from "./reviews.js";
 
@@ -255,6 +256,7 @@ export default function MovieDetailPage({
             </article>
 
             <MovieReviews key={movieId} movieId={movie.id} movieTitle={movie.title} />
+            <MovieVaultReviews key={movieId} movieId={movie.id} movieTitle={movie.title} />
             <CriticReviews
                 reviews={criticReviews.filter((review) => review.movieId === movie.id)}
             />
