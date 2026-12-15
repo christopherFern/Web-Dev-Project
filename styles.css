@@ -378,7 +378,7 @@ nav a:focus {
 .review-text {
   font-weight: normal;
   overflow-wrap: anywhere;
-  white-space: pre-wrap; 
+  white-space: pre-wrap;
 }
 
 /* review buttons */
@@ -855,11 +855,234 @@ nav a:focus {
   opacity: 1;
 }
 
-/* movie reviews */
+/* movie account & reviews */
 .critic-reviews ul {
   padding-left: 1.25rem;
 }
 
 .critic-reviews a {
   color: var(--text-primary);
+}
+
+.mv-community {
+  display: block;
+  min-width: 0;
+  margin: 2rem 0 3rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #334155;
+  border-top: 4px solid var(--accent-red);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.mv-community-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #334155;
+}
+
+.mv-community h2 {
+  margin: 0.2rem 0 0.4rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.mv-community h3 {
+  margin-bottom: 0.75rem;
+  font-size: 1.2rem;
+}
+
+.mv-eyebrow {
+  color: #fca5a5;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.mv-muted {
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.mv-muted strong {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.mv-count {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #64748b;
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.mv-community-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 1rem;
+  margin: 1.5rem 0 2rem;
+  align-items: stretch;
+}
+
+.mv-card {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: var(--bg-main);
+}
+
+.mv-card-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.85rem;
+  border-radius: 8px;
+  background: #442024;
+  color: #fecaca;
+}
+
+.mv-hint,
+.mv-message {
+  margin-top: 0.9rem;
+  color: #fecaca;
+  line-height: 1.4;
+}
+
+.mv-form {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.1rem;
+}
+
+.mv-form label {
+  font-weight: 650;
+}
+
+.mv-form input,
+.mv-form select,
+.mv-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 0.4rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #64748b;
+  border-radius: 7px;
+  background: #101b2d;
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.mv-form textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+.mv-form input::placeholder,
+.mv-form textarea::placeholder {
+  color: #a7b4c6;
+}
+
+.mv-form button,
+.mv-secondary {
+  width: fit-content;
+  padding: 0.7rem 1rem;
+  border: 1px solid #a52b2b;
+  border-radius: 7px;
+  background: var(--accent-red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mv-form button:hover:not(:disabled),
+.mv-secondary:hover {
+  background: var(--accent-red-hover);
+}
+
+.mv-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mv-secondary {
+  margin-top: 1rem;
+  border-color: #64748b;
+  background: #26364f;
+}
+
+.mv-link-button {
+  display: block;
+  width: fit-content;
+  margin-top: 1rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: #bfdbfe;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mv-community :focus-visible {
+  outline: 3px solid #fca5a5;
+  outline-offset: 3px;
+}
+
+.mv-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.mv-community-list {
+  padding-top: 1.5rem;
+  border-top: 1px solid #334155;
+}
+
+.mv-empty {
+  padding: 1.25rem;
+  border: 1px dashed #64748b;
+  border-radius: 8px;
+  color: var(--text-secondary);
+}
+
+.mv-review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+}
+
+.mv-review-grid .review-card {
+  width: auto;
+  min-width: 0;
+  min-height: 190px;
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.mv-review-grid .review-card h3,
+.mv-review-grid .review-card p {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .mv-community-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .mv-community {
+    margin-inline: 0.5rem;
+  }
 }

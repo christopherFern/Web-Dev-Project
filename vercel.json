@@ -4,6 +4,10 @@
     {
       "source": "/api/tmdb/:path*",
       "destination": "/api/tmdb-proxy?path=:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

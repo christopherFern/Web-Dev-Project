@@ -1,15 +1,21 @@
-import { useEffect, useState } from "react";
-import ReviewSection from "./ReviewSection.jsx";
+import { useCallback, useEffect, useState } from "react";
+import ReviewCard from "./ReviewCard.jsx";
+import AccountPanel from "./AccountPanel.jsx";
+import MovieVaultReviewForm from "./MovieVaultReviewForm.jsx";
 import { loadMovieVaultReviews } from "./reviewDatabase.js";
 
 export default function MovieVaultReviews({ movieId, movieTitle }) {
   const [reviews, setReviews] = useState([]);
   const [status, setStatus] = useState("loading");
+  const [refresh, setRefresh] = useState(0);
+
+  const reload = useCallback(() => {
+    setRefresh((value) => value + 1);
+  }, []);
 
   useEffect(() => {
     let active = true;
     setStatus("loading");
-    setReviews([]);
 
     loadMovieVaultReviews(movieId)
       .then((results) => {
@@ -24,19 +30,63 @@ export default function MovieVaultReviews({ movieId, movieTitle }) {
     return () => {
       active = false;
     };
-  }, [movieId]);
+  }, [movieId, refresh]);
 
-  if (status === "loading") {
-    return <p role="status">Loading MovieVault reviews…</p>;
-  }
+  return (
+    <section className="mv-community" aria-labelledby="mv-community-title">
+      <header className="mv-community-header">
+        <div>
+          <p className="mv-eyebrow">THE COMMUNITY VAULT</p>
+          <h2 id="mv-community-title">MovieVault reviews</h2>
+          <p className="mv-muted">Share your take on {movieTitle}.</p>
+        </div>
 
-  if (status === "error") {
-    return <p role="alert">Could not load MovieVault reviews.</p>;
-  }
+        {status === "ready" && (
+          <span className="mv-count">
+            {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+          </span>
+        )}
+      </header>
 
-  if (reviews.length === 0) {
-    return <p>No MovieVault reviews for {movieTitle} yet.</p>;
-  }
+      <div className="mv-community-actions">
+        <AccountPanel />
+        <MovieVaultReviewForm
+          movieId={movieId}
+          movieTitle={movieTitle}
+          onSaved={reload}
+        />
+      </div>
 
-  return <ReviewSection title="MovieVault user reviews" reviews={reviews} />;
+      <div className="mv-community-list">
+        <h3>From our members</h3>
+
+        {status === "loading" && (
+          <p role="status">Loading MovieVault reviews…</p>
+        )}
+
+        {status === "error" && (
+          <div role="alert">
+            <p>Could not load MovieVault reviews.</p>
+            <button className="mv-secondary" type="button" onClick={reload}>
+              Try again
+            </button>
+          </div>
+        )}
+
+        {status === "ready" && reviews.length === 0 && (
+          <p className="mv-empty">
+            No member reviews yet. Be the first to leave one.
+          </p>
+        )}
+
+        {status === "ready" && reviews.length > 0 && (
+          <div className="mv-review-grid">
+            {reviews.map((review) => (
+              <ReviewCard key={review.id} review={review} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
 }
