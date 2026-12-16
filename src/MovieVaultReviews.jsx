@@ -1,5 +1,8 @@
 import MovieVaultReviewCard from "./MovieVaultReviewCard.jsx";
 import MovieVaultReviewForm from "./MovieVaultReviewForm.jsx";
+import { useEffect, useState } from "react";
+import { deleteMovieVaultReview } from "./reviewDatabase.js";
+import { supabase } from "./supabaseClient.js";
 
 export default function MovieVaultReviews({
   movieId,
@@ -10,6 +13,46 @@ export default function MovieVaultReviews({
   onSaved,
   onRetry,
 }) {
+  const [currentUserId, setCurrentUserId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (active) setCurrentUserId(data.session?.user?.id ?? null);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setCurrentUserId(session?.user?.id ?? null);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  async function handleDelete(reviewId) {
+    if (deletingId || !window.confirm("Delete your review?")) return;
+
+    setDeletingId(reviewId);
+    setDeleteError("");
+
+    try {
+      await deleteMovieVaultReview(reviewId);
+      onSaved();
+    } catch (error) {
+      setDeleteError(error.message || "Could not delete review.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <section className="mv-community" aria-labelledby="mv-community-title">
       <header className="mv-community-header">
@@ -37,6 +80,7 @@ export default function MovieVaultReviews({
 
       <div className="mv-community-list">
         <h3>From our members</h3>
+        {deleteError && <p role="alert">{deleteError}</p>}
 
         {status === "loading" && (
           <p role="status">Loading MovieVault reviews…</p>
@@ -60,7 +104,16 @@ export default function MovieVaultReviews({
         {status === "ready" && reviews.length > 0 && (
           <div className="mv-review-grid">
             {reviews.map((review) => (
-              <MovieVaultReviewCard key={review.id} review={review} />
+              <MovieVaultReviewCard
+                key={review.id}
+                review={review}
+                onDelete={
+                  currentUserId === review.userId
+                    ? () => handleDelete(review.id)
+                    : undefined
+                }
+                deleting={deletingId === review.id}
+              />
             ))}
           </div>
         )}

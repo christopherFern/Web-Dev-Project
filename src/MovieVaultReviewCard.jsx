@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 export default function MovieVaultReviewCard({
   review,
   showMovieLink = false,
+  onDelete,
+  deleting = false,
 }) {
   const rating = Number(review.rating);
   return (
@@ -46,6 +48,17 @@ export default function MovieVaultReviewCard({
             dateStyle: "medium",
           }).format(new Date(review.createdAt))}
         </time>
+      )}
+
+      {onDelete && (
+        <button
+          className="mv-link-button"
+          type="button"
+          disabled={deleting}
+          onClick={onDelete}
+        >
+          {deleting ? "Deleting…" : "Delete review"}
+        </button>
       )}
     </article>
   );
