@@ -80,4 +80,9 @@ Two inspirations from this project are letterboxd and IMDB. One way we will diff
 ## Live URL 
 - https://web-dev-project-weld.vercel.app/
 
+## Website Caching Demonstration
+
+This short-form video demonstrates the website's caching functionality, showing how cached data is stored and reused to improve loading performance and reduce unnecessary requests.
+
+Video Demonstration: https://drive.google.com/file/d/1o9LLksnD2G9LVt4GnGYbSb09JgawU-T5/view?usp=sharing
 
