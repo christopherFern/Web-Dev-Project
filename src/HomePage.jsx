@@ -1,10 +1,13 @@
 import HomeSection from "./HomeSection.jsx";
-import { criticReviews } from "./reviews.js";
+import ReviewSection from "./ReviewSection.jsx";
+import { userReviews, criticReviews } from "./reviews.js";
+import { movies } from "./movies.js";
+import ReviewForm from "./ReviewForm.jsx";
 import { useEffect, useRef, useState } from "react";
-import { fetchTmdb } from "./tmdb.js";
+import { fetchTmdb, getGoldGlowStyle } from "./tmdb.js";
 import { Link } from "react-router-dom";
-import MovieSearch from "./MovieSearch.jsx";
 import CriticReviews from "./criticReviews.jsx";
+import MovieNews from "./MovieNews.jsx";
 import MovieVaultReviewCard from "./MovieVaultReviewCard.jsx";
 import { loadRecentMovieVaultReviews } from "./reviewDatabase.js";
 
@@ -20,12 +23,20 @@ const updates = [
   { id: 3, title: "Update Three" },
 ];
 
-export default function HomePage() {
+const AUTO_SCROLL_MS = 4000;
+
+function formatReleaseDate(dateString) {
+  if (!dateString) return "TBA";
+  return dateString.slice(0, 4);
+}
+
+export default function HomePage({ reviews, addReview, saveFailed }) {
   const [apiMovies, setApiMovies] = useState([]);
   const [loadingMovies, setLoadingMovies] = useState(true);
   const [movieError, setMovieError] = useState("");
   const movieCarouselRef = useRef(null);
   const recentCarouselRef = useRef(null);
+  const pausedRef = useRef({ recent: false, trending: false });
   const [recentMovies, setRecentMovies] = useState([]);
   const [loadingRecent, setLoadingRecent] = useState(true);
   const [recentError, setRecentError] = useState("");
@@ -110,184 +121,240 @@ export default function HomePage() {
     return () => controller.abort();
   }, []);
 
-  function scrollMovies(direction, carouselId) {
-    const carousel = carouselId.current;
+  function scrollMovies(step, carouselRef) {
+    const carousel = carouselRef.current;
     if (!carousel) return;
 
-    const firstCard = carousel.querySelector(".movie-card");
+    const firstCard = carousel.querySelector(".gallery-card");
     const gap = Number.parseFloat(getComputedStyle(carousel).columnGap) || 0;
-    const distance = firstCard
-      ? firstCard.getBoundingClientRect().width + gap
-      : carousel.clientWidth;
+    const cardStep = firstCard
+        ? firstCard.getBoundingClientRect().width + gap
+        : carousel.clientWidth;
+
+    const maxScroll = carousel.scrollWidth - carousel.clientWidth;
+
+    if (step > 0 && carousel.scrollLeft >= maxScroll - 8) {
+      carousel.scrollTo({ left: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (step < 0 && carousel.scrollLeft <= 8) {
+      carousel.scrollTo({ left: maxScroll, behavior: "smooth" });
+      return;
+    }
 
     carousel.scrollBy({
-      left: direction * distance,
+      left: step * cardStep,
       behavior: "smooth",
     });
   }
 
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      if (!pausedRef.current.recent) {
+        scrollMovies(1, recentCarouselRef);
+      }
+      if (!pausedRef.current.trending) {
+        scrollMovies(1, movieCarouselRef);
+      }
+    }, AUTO_SCROLL_MS);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  function setPaused(key, isPaused) {
+    pausedRef.current[key] = isPaused;
+  }
+
+  function renderGallerySection({
+                                  keyName,
+                                  id,
+                                  headingId,
+                                  title,
+                                  items,
+                                  loading,
+                                  error,
+                                  carouselRef,
+                                }) {
+    return (
+        <section className="gallery-section" aria-labelledby={headingId}>
+          <div className="gallery-plaque-header">
+            <h2 id={headingId}>{title}</h2>
+          </div>
+
+          <div className="gallery-inner">
+            {loading && (
+                <p className="gallery-status" role="status">
+                  Loading exhibition…
+                </p>
+            )}
+            {error && (
+                <p className="gallery-status" role="alert">
+                  {error}
+                </p>
+            )}
+
+            {!loading && !error && (
+                <div
+                    className="gallery-carousel"
+                    onMouseEnter={() => setPaused(keyName, true)}
+                    onMouseLeave={() => setPaused(keyName, false)}
+                    onFocus={() => setPaused(keyName, true)}
+                    onBlur={() => setPaused(keyName, false)}
+                >
+                  <button
+                      className="gallery-arrow"
+                      type="button"
+                      aria-label={`Show previous ${title.toLowerCase()}`}
+                      aria-controls={id}
+                      onClick={() => scrollMovies(-2, carouselRef)}
+                  >
+                    &larr;
+                  </button>
+
+                  <div
+                      className="gallery-grid"
+                      id={id}
+                      ref={carouselRef}
+                      role="region"
+                      aria-label={title}
+                      tabIndex={0}
+                  >
+                    {items.map((movie) => {
+                      const glowStyle = getGoldGlowStyle(movie.vote_average);
+                      return (
+                          <Link
+                              className="gallery-card"
+                              key={movie.id}
+                              to={`/movies/${movie.id}`}
+                          >
+                            <div
+                                className={`artwork-frame ${glowStyle ? "is-acclaimed" : ""}`}
+                                style={glowStyle}
+                            >
+                              {movie.poster_path ? (
+                                  <img
+                                      src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                                      alt={`Poster for ${movie.title}`}
+                                  />
+                              ) : (
+                                  <div className="poster-fallback">
+                                    Poster unavailable
+                                  </div>
+                              )}
+                            </div>
+
+                            <div className="artwork-placard">
+                        <span className="artwork-title" title={movie.title}>
+                          {movie.title}
+                        </span>
+                              <span className="artwork-date">
+                          {formatReleaseDate(movie.release_date)}
+                        </span>
+                            </div>
+                          </Link>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                      className="gallery-arrow"
+                      type="button"
+                      aria-label={`Show next ${title.toLowerCase()}`}
+                      aria-controls={id}
+                      onClick={() => scrollMovies(2, carouselRef)}
+                  >
+                    &rarr;
+                  </button>
+                </div>
+            )}
+          </div>
+        </section>
+    );
+  }
+
   return (
-    <>
-      <MovieSearch />
+      <>
+        {renderGallerySection({
+          keyName: "recent",
+          id: "recent-movies",
+          headingId: "recent-heading",
+          title: "RECENT RELEASES",
+          items: recentMovies,
+          loading: loadingRecent,
+          error: recentError,
+          carouselRef: recentCarouselRef,
+        })}
 
-      <section className="movie-section" aria-labelledby="recent-heading">
-        <h2 id="recent-heading">Recent Releases</h2>
+        {renderGallerySection({
+          keyName: "trending",
+          id: "trending-movies",
+          headingId: "trending-heading",
+          title: "TRENDING THIS WEEK",
+          items: apiMovies,
+          loading: loadingMovies,
+          error: movieError,
+          carouselRef: movieCarouselRef,
+        })}
 
-        {loadingRecent && <p role="status">Loading movies…</p>}
-        {recentError && <p role="alert">{recentError}</p>}
 
-        {!loadingRecent && !recentError && (
-          <div className="movie-carousel">
-            <button
-              className="carousel-button"
-              type="button"
-              aria-label="Show previous recent movies"
-              aria-controls="recent-movies"
-              onClick={() => scrollMovies(-3, recentCarouselRef)}
-            >
-              &larr;
-            </button>
-            <div
-              className="movie-grid"
-              id="recent-movies"
-              ref={recentCarouselRef}
-              role="region"
-              aria-label="Recent movies"
-              tabIndex={0}
-            >
-              {recentMovies.map((movie) => (
-                <Link
-                  className="movie-card"
-                  key={movie.id}
-                  to={`/movies/${movie.id}`}
-                >
-                  {movie.poster_path ? (
-                    <img
-                      src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-                      alt={`Poster for ${movie.title}`}
-                    />
-                  ) : (
-                    <div className="poster-fallback">Poster unavailable</div>
-                  )}
-                </Link>
-              ))}
-            </div>
-            <button
-              className="carousel-button"
-              type="button"
-              aria-label="Show next recent movies"
-              aria-controls="recent-movies"
-              onClick={() => scrollMovies(3, recentCarouselRef)}
-            >
-              &rarr;
-            </button>
-          </div>
-        )}
-      </section>
+        <div className="container home-extras">
+          <ReviewForm movies={movies} onAddReview={addReview} />
+          {saveFailed && (
+              <p role="status">
+                Your review is visible, but this browser could not save it for
+                later.
+              </p>
+          )}
 
-      <section className="movie-section" aria-labelledby="trending-heading">
-        <h2 id="trending-heading">Trending this week</h2>
+          <ReviewSection
+              title="Popular User Reviews This Week"
+              reviews={[...reviews, ...userReviews]}
+          />
 
-        {loadingMovies && <p role="status">Loading movies…</p>}
-        {movieError && <p role="alert">{movieError}</p>}
+          <section className="mv-community" aria-labelledby="home-community-title">
+            <header className="mv-community-header">
+              <div>
+                <p className="mv-eyebrow">THE COMMUNITY VAULT</p>
+                <h2 id="home-community-title">Recent member reviews</h2>
+                <p className="mv-muted">
+                  Find a movie above to share your own review.
+                </p>
+              </div>
+            </header>
 
-        {!loadingMovies && !movieError && (
-          <div className="movie-carousel">
-            <button
-              className="carousel-button"
-              type="button"
-              aria-label="Show previous trending movies"
-              aria-controls="trending-movies"
-              onClick={() => scrollMovies(-3, movieCarouselRef)}
-            >
-              &larr;
-            </button>
-            <div
-              className="movie-grid"
-              id="trending-movies"
-              ref={movieCarouselRef}
-              role="region"
-              aria-label="Trending movies"
-              tabIndex={0}
-            >
-              {apiMovies.map((movie) => (
-                <Link
-                  className="movie-card"
-                  key={movie.id}
-                  to={`/movies/${movie.id}`}
-                >
-                  {movie.poster_path ? (
-                    <img
-                      src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-                      alt={`Poster for ${movie.title}`}
-                    />
-                  ) : (
-                    <div className="poster-fallback">Poster unavailable</div>
-                  )}
-                </Link>
-              ))}
-            </div>
-            <button
-              className="carousel-button"
-              type="button"
-              aria-label="Show next trending movies"
-              aria-controls="trending-movies"
-              onClick={() => scrollMovies(3, movieCarouselRef)}
-            >
-              &rarr;
-            </button>
-          </div>
-        )}
-      </section>
+            {communityStatus === "loading" && (
+              <p role="status">Loading member reviews…</p>
+            )}
+            {communityStatus === "error" && (
+              <p role="alert">Member reviews are unavailable right now.</p>
+            )}
+            {communityStatus === "ready" && communityReviews.length === 0 && (
+              <p className="mv-empty">
+                No member reviews yet. Choose a movie above and be the first.
+              </p>
+            )}
+            {communityStatus === "ready" && communityReviews.length > 0 && (
+              <div className="mv-review-grid mv-home-review-grid">
+                {communityReviews.map((review) => (
+                  <MovieVaultReviewCard
+                    key={review.id}
+                    review={review}
+                    showMovieLink
+                  />
+                ))}
+              </div>
+            )}
+          </section>
 
-      <div className="section-news">LATEST MOVIE NEWS &amp; UPDATES</div>
-
-      <br />
-      <br />
-
-      <section className="mv-community" aria-labelledby="home-community-title">
-        <header className="mv-community-header">
-          <div>
-            <p className="mv-eyebrow">THE COMMUNITY VAULT</p>
-            <h2 id="home-community-title">Recent member reviews</h2>
-            <p className="mv-muted">
-              Find a movie above to share your own review.
-            </p>
-          </div>
-        </header>
-
-        {communityStatus === "loading" && (
-          <p role="status">Loading member reviews…</p>
-        )}
-
-        {communityStatus === "error" && (
-          <p role="alert">Member reviews are unavailable right now.</p>
-        )}
-
-        {communityStatus === "ready" && communityReviews.length === 0 && (
-          <p className="mv-empty">
-            No member reviews yet. Search for a movie above and be the first.
-          </p>
-        )}
-
-        {communityStatus === "ready" && communityReviews.length > 0 && (
-          <div className="mv-review-grid mv-home-review-grid">
-            {communityReviews.map((review) => (
-              <MovieVaultReviewCard
-                key={review.id}
-                review={review}
-                showMovieLink
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <CriticReviews reviews={criticReviews} />
-
-      <HomeSection title="Popular Lists" items={lists} />
-
-      <HomeSection title="Upcoming Removals & Additions" items={updates} />
-    </>
+          <CriticReviews reviews={criticReviews} />
+          <HomeSection title="Popular Lists" items={lists} />
+          <HomeSection title="Upcoming Removals & Additions" items={updates} />
+        </div>
+      </>
   );
 }
