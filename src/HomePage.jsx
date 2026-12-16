@@ -38,7 +38,7 @@ function formatReleaseDate(dateString) {
   return dateString.slice(0, 4);
 }
 
-export default function HomePage() {
+export default function HomePage({ preferences }) {
   const [apiMovies, setApiMovies] = useState([]);
   const [loadingMovies, setLoadingMovies] = useState(true);
   const [movieError, setMovieError] = useState("");
