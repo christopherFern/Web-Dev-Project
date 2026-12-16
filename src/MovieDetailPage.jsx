@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchTmdb } from "./tmdb.js";
 import MovieReviews from "./movieReviews.jsx";
 import MovieVaultReviews from "./MovieVaultReviews.jsx";
 import CriticReviews from "./criticReviews.jsx";
 import { criticReviews } from "./reviews.js";
+import { useQuery } from "@tanstack/react-query";
 
 const REGION = "CA";
 
@@ -15,42 +16,24 @@ export default function MovieDetailPage({
   onRequestSignIn,
 }) {
   const { movieId } = useParams();
-  const [movie, setMovie] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const {
+    data: movie,
+    isPending,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["movie-detail", movieId],
+    queryFn: ({ signal }) =>
+      fetchTmdb(
+        `/movie/${movieId}?append_to_response=watch/providers,release_dates`,
+        signal,
+      ),
+  });
   const [newListName, setNewListName] = useState("");
 
-  useEffect(() => {
-    const controller = new AbortController();
 
-    async function loadMovie() {
-      try {
-        setLoading(true);
-        setError("");
-        setMovie(null);
-
-        const result = await fetchTmdb(
-          `/movie/${movieId}?append_to_response=watch/providers,release_dates`,
-          controller.signal,
-        );
-        setMovie(result);
-      } catch (requestError) {
-        if (requestError.name !== "AbortError") {
-          setError(requestError.message);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadMovie();
-    return () => controller.abort();
-  }, [movieId]);
-
-  if (loading) return <p role="status">Loading movie details…</p>;
-  if (error) return <p role="alert">{error}</p>;
+  if (isPending) return <p role="status">Loading movie details…</p>;
+  if (isError) return <p role="alert">{error.message}</p>;
   if (!movie) return null;
 
   const releaseDate = movie.release_date
