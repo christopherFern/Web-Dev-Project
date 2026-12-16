@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import { supabase } from "./supabaseClient.js";
 import { addMovieVaultReview } from "./reviewDatabase.js";
 
-export default function MovieVaultReviewForm({ movieId, movieTitle, onSaved }) {
+export default function MovieVaultReviewForm({
+  movieId,
+  movieTitle,
+  onSaved,
+  onRequestSignIn,
+}) {
   const [user, setUser] = useState(null);
   const [rating, setRating] = useState(5);
   const [text, setText] = useState("");
@@ -65,13 +70,29 @@ export default function MovieVaultReviewForm({ movieId, movieTitle, onSaved }) {
       <h3>Write a review</h3>
 
       {!user ? (
-        <p className="mv-muted">
-          Sign in to rate this movie and share your review.
-        </p>
+        <>
+          <p className="mv-muted">
+            Sign in to rate this movie and share your review.
+          </p>
+          <button
+            className="mv-secondary"
+            type="button"
+            onClick={onRequestSignIn}
+          >
+            Sign in to write a review
+          </button>
+        </>
       ) : !user.user_metadata?.username ? (
-        <p className="mv-muted">
-          Set your username in the account card to post.
-        </p>
+        <>
+          <p className="mv-muted">Choose a username before posting.</p>
+          <button
+            className="mv-secondary"
+            type="button"
+            onClick={onRequestSignIn}
+          >
+            Set your username
+          </button>
+        </>
       ) : (
         <form className="mv-form" onSubmit={submitReview}>
           <p className="mv-muted">

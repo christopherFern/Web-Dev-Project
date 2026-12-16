@@ -12,6 +12,7 @@ export default function MovieDetailPage({
   lists = [],
   createList,
   toggleMovieInList,
+  onRequestSignIn,
 }) {
   const { movieId } = useParams();
   const [movie, setMovie] = useState(null);
@@ -256,12 +257,15 @@ export default function MovieDetailPage({
         </div>
       </article>
 
-      <MovieReviews key={movieId} movieId={movie.id} movieTitle={movie.title} />
       <MovieVaultReviews
-        key={movieId}
+        key={`mv-${movieId}`}
         movieId={movie.id}
         movieTitle={movie.title}
+        onRequestSignIn={onRequestSignIn}
       />
+
+      <MovieReviews key={`tmdb-${movieId}`} movieId={movie.id} movieTitle={movie.title} />
+
       <CriticReviews
         reviews={criticReviews.filter((review) => review.movieId === movie.id)}
       />

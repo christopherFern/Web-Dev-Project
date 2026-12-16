@@ -1,27 +1,48 @@
 import { supabase } from "./supabaseClient.js";
 
-export async function loadMovieVaultReviews(movieId) {
-  if (!supabase) throw new Error("MovieVault reviews are not configured.");
+const reviewColumns =
+  "id, movie_id, movie_title, username, rating, review_text, created_at";
 
-  const { data, error } = await supabase
-    .from("reviews")
-    .select(
-      "id, movie_id, movie_title, username, rating, review_text, created_at",
-    )
-    .eq("movie_id", movieId)
-    .order("created_at", { ascending: false });
-
-  if (error) throw error;
-
-  return data.map((review) => ({
+function mapReview(review) {
+  return {
     id: review.id,
     movieId: review.movie_id,
-    tmdbId: review.movie_id,
     movieTitle: review.movie_title,
     author: review.username,
     rating: review.rating,
     text: review.review_text,
-  }));
+    createdAt: review.created_at,
+  };
+}
+
+export async function loadMovieVaultReviews(movieId) {
+  if (!supabase) {
+    throw new Error("MovieVault reviews are not configured.");
+  }
+
+  const { data, error } = await supabase
+    .from("reviews")
+    .select(reviewColumns)
+    .eq("movie_id", movieId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data.map(mapReview);
+}
+
+export async function loadRecentMovieVaultReviews() {
+  if (!supabase) {
+    throw new Error("MovieVault reviews are not configured.");
+  }
+
+  const { data, error } = await supabase
+    .from("reviews")
+    .select(reviewColumns)
+    .order("created_at", { ascending: false })
+    .limit(6);
+
+  if (error) throw error;
+  return data.map(mapReview);
 }
 
 export async function addMovieVaultReview({
@@ -30,7 +51,9 @@ export async function addMovieVaultReview({
   rating,
   text,
 }) {
-  if (!supabase) throw new Error("MovieVault reviews are not configured.");
+  if (!supabase) {
+    throw new Error("MovieVault reviews are not configured.");
+  }
 
   const {
     data: { user },

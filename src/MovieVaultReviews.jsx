@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import ReviewCard from "./ReviewCard.jsx";
-import AccountPanel from "./AccountPanel.jsx";
+import MovieVaultReviewCard from "./MovieVaultReviewCard.jsx";
 import MovieVaultReviewForm from "./MovieVaultReviewForm.jsx";
 import { loadMovieVaultReviews } from "./reviewDatabase.js";
 
-export default function MovieVaultReviews({ movieId, movieTitle }) {
+export default function MovieVaultReviews({
+  movieId,
+  movieTitle,
+  onRequestSignIn,
+}) {
   const [reviews, setReviews] = useState([]);
   const [status, setStatus] = useState("loading");
   const [refresh, setRefresh] = useState(0);
@@ -49,11 +52,11 @@ export default function MovieVaultReviews({ movieId, movieTitle }) {
       </header>
 
       <div className="mv-community-actions">
-        <AccountPanel />
         <MovieVaultReviewForm
           movieId={movieId}
           movieTitle={movieTitle}
           onSaved={reload}
+          onRequestSignIn={onRequestSignIn}
         />
       </div>
 
@@ -82,7 +85,7 @@ export default function MovieVaultReviews({ movieId, movieTitle }) {
         {status === "ready" && reviews.length > 0 && (
           <div className="mv-review-grid">
             {reviews.map((review) => (
-              <ReviewCard key={review.id} review={review} />
+              <MovieVaultReviewCard key={review.id} review={review} />
             ))}
           </div>
         )}
