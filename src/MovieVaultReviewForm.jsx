@@ -105,7 +105,7 @@ export default function MovieVaultReviewForm({
             value={rating}
             onChange={(event) => setRating(event.target.value)}
           >
-            {[5, 4, 3, 2, 1].map((value) => (
+            {[5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5].map((value) => (
               <option key={value} value={value}>
                 {value} / 5 stars
               </option>
