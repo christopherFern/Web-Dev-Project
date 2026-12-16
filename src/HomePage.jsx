@@ -1,4 +1,4 @@
-import HomeSection from "./homeSection.jsx";
+import HomeSection from "./HomeSection.jsx";
 import { criticReviews } from "./reviews.js";
 import { useEffect, useRef, useState } from "react";
 import { fetchTmdb } from "./tmdb.js";
