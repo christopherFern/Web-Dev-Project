@@ -1,11 +1,12 @@
 import { supabase } from "./supabaseClient.js";
 
 const reviewColumns =
-  "id, movie_id, movie_title, username, rating, review_text, created_at";
+  "id, user_id, movie_id, movie_title, username, rating, review_text, created_at";
 
 function mapReview(review) {
   return {
     id: review.id,
+    userId: review.user_id,
     movieId: review.movie_id,
     movieTitle: review.movie_title,
     author: review.username,
@@ -80,4 +81,31 @@ export async function addMovieVaultReview({
   });
 
   if (error) throw error;
+}
+
+export async function deleteMovieVaultReview(reviewId) {
+  if (!supabase) {
+    throw new Error("MovieVault reviews are not configured.");
+  }
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error("Sign in to delete your review.");
+  }
+
+  const { data, error } = await supabase
+    .from("reviews")
+    .delete()
+    .eq("id", reviewId)
+    .eq("user_id", user.id)
+    .select("id");
+
+  if (error) throw error;
+  if (!data?.length) {
+    throw new Error("Review was not found or could not be deleted.");
+  }
 }
