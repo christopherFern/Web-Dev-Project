@@ -5,6 +5,7 @@ import MovieReviews from "./movieReviews.jsx";
 import MovieVaultReviews from "./MovieVaultReviews.jsx";
 import CriticReviews from "./criticReviews.jsx";
 import { criticReviews } from "./reviews.js";
+import { useQuery } from "@tanstack/react-query";
 import { loadMovieVaultReviews } from "./reviewDatabase.js";
 
 const REGION = "CA";
@@ -46,9 +47,19 @@ export default function MovieDetailPage({
   onRequestSignIn,
 }) {
   const { movieId } = useParams();
-  const [movie, setMovie] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const {
+    data: movie,
+    isPending,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ["movie-detail", movieId],
+    queryFn: ({ signal }) =>
+      fetchTmdb(
+        `/movie/${movieId}?append_to_response=watch/providers,release_dates`,
+        signal,
+      ),
+  });
   const [newListName, setNewListName] = useState("");
   const [memberReviews, setMemberReviews] = useState([]);
   const [memberReviewStatus, setMemberReviewStatus] = useState("loading");
@@ -58,34 +69,6 @@ export default function MovieDetailPage({
     setReviewRefresh((value) => value + 1);
   }
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadMovie() {
-      try {
-        setLoading(true);
-        setError("");
-        setMovie(null);
-
-        const result = await fetchTmdb(
-          `/movie/${movieId}?append_to_response=watch/providers,release_dates`,
-          controller.signal,
-        );
-        setMovie(result);
-      } catch (requestError) {
-        if (requestError.name !== "AbortError") {
-          setError(requestError.message);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadMovie();
-    return () => controller.abort();
-  }, [movieId]);
 
   useEffect(() => {
     let active = true;
@@ -107,36 +90,8 @@ export default function MovieDetailPage({
     };
   }, [movieId, reviewRefresh]);
 
-  if (loading) {
-    return (
-      <div className="detail-gallery-page">
-        <div className="detail-return-header">
-          <Link className="return-plaque" to="/">
-            RETURN
-          </Link>
-        </div>
-        <p className="gallery-status" role="status">
-          Loading exhibition dossier…
-        </p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="detail-gallery-page">
-        <div className="detail-return-header">
-          <Link className="return-plaque" to="/">
-            RETURN
-          </Link>
-        </div>
-        <p className="gallery-status" role="alert">
-          {error}
-        </p>
-      </div>
-    );
-  }
-
+  if (isPending) return <p role="status">Loading movie details…</p>;
+  if (isError) return <p role="alert">{error.message}</p>;
   if (!movie) return null;
 
   const releaseDate = movie.release_date
