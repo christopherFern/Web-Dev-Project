@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchTmdb, getGoldGlowStyle } from "./tmdb.js";
 import MovieReviews from "./movieReviews.jsx";
+import MovieVaultReviews from "./MovieVaultReviews.jsx";
 import CriticReviews from "./criticReviews.jsx";
 import { criticReviews } from "./reviews.js";
 
@@ -41,6 +42,7 @@ export default function MovieDetailPage({
                                             createList,
                                             toggleMovieInList,
                                             reviews = [],
+                                            onRequestSignIn,
                                         }) {
     const { movieId } = useParams();
     const [movie, setMovie] = useState(null);
@@ -441,6 +443,14 @@ export default function MovieDetailPage({
                         key={movieId}
                         movieId={movie.id}
                         movieTitle={movie.title}
+                    />
+                </div>
+
+                <div className="vault-review-frame">
+                    <MovieVaultReviews
+                        movieId={movie.id}
+                        movieTitle={movie.title}
+                        onRequestSignIn={onRequestSignIn}
                     />
                 </div>
 

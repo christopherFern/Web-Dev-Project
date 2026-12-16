@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import useSavedReviews from "./useSavedReviews.js";
 import useMovieLists from "./useMovieLists.js";
+import AccountMenu from "./AccountMenu.jsx";
 import HomePage from "./HomePage.jsx";
 import MovieDetailPage from "./MovieDetailPage.jsx";
 import ListsPage from "./ListsPage.jsx";
@@ -11,6 +12,7 @@ export default function App() {
     const { reviews, addReview, saveFailed } = useSavedReviews();
     const { lists, createList, toggleMovieInList, deleteList } = useMovieLists();
     const [searchOpen, setSearchOpen] = useState(false);
+    const [accountOpen, setAccountOpen] = useState(false);
 
     function closeSearch() {
         setSearchOpen(false);
@@ -40,6 +42,7 @@ export default function App() {
                         <Link className="nav-action" to="/lists" onClick={closeSearch}>
                             MY LIST
                         </Link>
+                        <AccountMenu open={accountOpen} onOpenChange={setAccountOpen} />
                     </div>
                 </nav>
 
@@ -66,6 +69,7 @@ export default function App() {
                                 createList={createList}
                                 toggleMovieInList={toggleMovieInList}
                                 reviews={reviews}
+                                onRequestSignIn={() => setAccountOpen(true)}
                             />
                         }
                     />

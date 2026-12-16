@@ -8,6 +8,8 @@ import { fetchTmdb, getGoldGlowStyle } from "./tmdb.js";
 import { Link } from "react-router-dom";
 import CriticReviews from "./criticReviews.jsx";
 import MovieNews from "./MovieNews.jsx";
+import MovieVaultReviewCard from "./MovieVaultReviewCard.jsx";
+import { loadRecentMovieVaultReviews } from "./reviewDatabase.js";
 
 const lists = [
   { id: 1, title: "List One" },
@@ -38,6 +40,26 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
   const [recentMovies, setRecentMovies] = useState([]);
   const [loadingRecent, setLoadingRecent] = useState(true);
   const [recentError, setRecentError] = useState("");
+  const [communityReviews, setCommunityReviews] = useState([]);
+  const [communityStatus, setCommunityStatus] = useState("loading");
+
+  useEffect(() => {
+    let active = true;
+
+    loadRecentMovieVaultReviews()
+      .then((results) => {
+        if (!active) return;
+        setCommunityReviews(results);
+        setCommunityStatus("ready");
+      })
+      .catch(() => {
+        if (active) setCommunityStatus("error");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -293,6 +315,41 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
               title="Popular User Reviews This Week"
               reviews={[...reviews, ...userReviews]}
           />
+
+          <section className="mv-community" aria-labelledby="home-community-title">
+            <header className="mv-community-header">
+              <div>
+                <p className="mv-eyebrow">THE COMMUNITY VAULT</p>
+                <h2 id="home-community-title">Recent member reviews</h2>
+                <p className="mv-muted">
+                  Find a movie above to share your own review.
+                </p>
+              </div>
+            </header>
+
+            {communityStatus === "loading" && (
+              <p role="status">Loading member reviews…</p>
+            )}
+            {communityStatus === "error" && (
+              <p role="alert">Member reviews are unavailable right now.</p>
+            )}
+            {communityStatus === "ready" && communityReviews.length === 0 && (
+              <p className="mv-empty">
+                No member reviews yet. Choose a movie above and be the first.
+              </p>
+            )}
+            {communityStatus === "ready" && communityReviews.length > 0 && (
+              <div className="mv-review-grid mv-home-review-grid">
+                {communityReviews.map((review) => (
+                  <MovieVaultReviewCard
+                    key={review.id}
+                    review={review}
+                    showMovieLink
+                  />
+                ))}
+              </div>
+            )}
+          </section>
 
           <CriticReviews reviews={criticReviews} />
           <HomeSection title="Popular Lists" items={lists} />
