@@ -8,6 +8,67 @@ export async function fetchTmdb(path, signal) {
   return response.json();
 }
 
+const metadataCache = new Map();
+const metadataInFlight = new Map();
+
+export function getCachedMovieMetadata(movieId) {
+  return metadataCache.get(Number(movieId)) || null;
+}
+
+export async function fetchMovieMetadata(movieId) {
+  const id = Number(movieId);
+  if (!id) return null;
+
+  if (metadataCache.has(id)) {
+    return metadataCache.get(id);
+  }
+
+  if (metadataInFlight.has(id)) {
+    return metadataInFlight.get(id);
+  }
+
+  const request = fetchTmdb(
+      `/movie/${id}?append_to_response=watch/providers,release_dates`,
+  )
+      .then((data) => {
+        metadataCache.set(id, data);
+        metadataInFlight.delete(id);
+        return data;
+      })
+      .catch((err) => {
+        metadataInFlight.delete(id);
+        throw err;
+      });
+
+  metadataInFlight.set(id, request);
+  return request;
+}
+
+export function getMovieCertification(movieDetail, region = "CA") {
+  const results = movieDetail?.release_dates?.results;
+  if (!Array.isArray(results)) return null;
+
+  const pickCert = (countryCode) => {
+    const entry = results.find((r) => r.iso_3166_1 === countryCode);
+    const match = entry?.release_dates?.find(
+        (d) => typeof d.certification === "string" && d.certification.trim(),
+    );
+    return match ? match.certification.trim() : null;
+  };
+
+  const preferred = pickCert("US") || pickCert(region);
+  if (preferred) return preferred;
+
+  for (const country of results) {
+    const match = country.release_dates?.find(
+        (d) => typeof d.certification === "string" && d.certification.trim(),
+    );
+    if (match) return match.certification.trim();
+  }
+
+  return "NR";
+}
+
 export function getGoldGlowStyle(voteAverage) {
   if (typeof voteAverage !== "number" || voteAverage < 7.5) {
     return undefined;

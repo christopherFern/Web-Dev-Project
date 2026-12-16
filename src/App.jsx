@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import useMovieLists from "./useMovieLists.js";
-import AccountMenu from "./AccountMenu.jsx";
 import HomePage from "./HomePage.jsx";
 import MovieDetailPage from "./MovieDetailPage.jsx";
 import ListsPage from "./ListsPage.jsx";
 import MovieSearch from "./MovieSearch.jsx";
+import AccountMenu from "./AccountMenu.jsx";
+import useUserPreferences from "./useUserPreferences.js";
 
 export default function App() {
   const { lists, createList, toggleMovieInList, deleteList } = useMovieLists();
