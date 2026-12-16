@@ -4,12 +4,23 @@ import { userReviews, criticReviews } from "./reviews.js";
 import { movies } from "./movies.js";
 import ReviewForm from "./ReviewForm.jsx";
 import { useEffect, useRef, useState } from "react";
-import { fetchTmdb, getGoldGlowStyle } from "./tmdb.js";
 import { Link } from "react-router-dom";
 import CriticReviews from "./criticReviews.jsx";
 import MovieNews from "./MovieNews.jsx";
 import MovieVaultReviewCard from "./MovieVaultReviewCard.jsx";
 import { loadRecentMovieVaultReviews } from "./reviewDatabase.js";
+
+import {
+  fetchMovieMetadata,
+  fetchTmdb,
+  getCachedMovieMetadata,
+  getGoldGlowStyle,
+  getMovieCertification,
+} from "./tmdb.js";
+import {
+  getMatchingUserPlatforms,
+  isCertificationAllowed,
+} from "./useUserPreferences.js";
 
 const lists = [
   { id: 1, title: "List One" },
@@ -30,7 +41,12 @@ function formatReleaseDate(dateString) {
   return dateString.slice(0, 4);
 }
 
-export default function HomePage({ reviews, addReview, saveFailed }) {
+export default function HomePage({
+                                   reviews,
+                                   addReview,
+                                   saveFailed,
+                                   preferences,
+                                 }) {
   const [apiMovies, setApiMovies] = useState([]);
   const [loadingMovies, setLoadingMovies] = useState(true);
   const [movieError, setMovieError] = useState("");
@@ -42,19 +58,24 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
   const [recentError, setRecentError] = useState("");
   const [communityReviews, setCommunityReviews] = useState([]);
   const [communityStatus, setCommunityStatus] = useState("loading");
+  const [metadataMap, setMetadataMap] = useState({});
+
+  const needsMetadata =
+      Boolean(preferences?.streamingPlatforms?.length) ||
+      (preferences?.maxAgeRating && preferences.maxAgeRating !== "all");
 
   useEffect(() => {
     let active = true;
 
     loadRecentMovieVaultReviews()
-      .then((results) => {
-        if (!active) return;
-        setCommunityReviews(results);
-        setCommunityStatus("ready");
-      })
-      .catch(() => {
-        if (active) setCommunityStatus("error");
-      });
+        .then((results) => {
+          if (!active) return;
+          setCommunityReviews(results);
+          setCommunityStatus("ready");
+        })
+        .catch(() => {
+          if (active) setCommunityStatus("error");
+        });
 
     return () => {
       active = false;
@@ -150,6 +171,62 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
   }
 
   useEffect(() => {
+    if (!needsMetadata) return;
+
+    let cancelled = false;
+    const ids = Array.from(
+        new Set([...recentMovies, ...apiMovies].map((m) => m.id)),
+    );
+
+    const immediate = {};
+    const missing = [];
+
+    for (const id of ids) {
+      const cached = getCachedMovieMetadata(id);
+      if (cached) {
+        immediate[id] = cached;
+      } else {
+        missing.push(id);
+      }
+    }
+
+    if (Object.keys(immediate).length > 0) {
+      setMetadataMap((prev) => ({ ...prev, ...immediate }));
+    }
+
+    async function loadMissingBatches() {
+      const BATCH_SIZE = 6;
+      for (let i = 0; i < missing.length; i += BATCH_SIZE) {
+        if (cancelled) return;
+        const batch = missing.slice(i, i + BATCH_SIZE);
+        const settled = await Promise.allSettled(
+            batch.map((id) => fetchMovieMetadata(id)),
+        );
+        if (cancelled) return;
+
+        const updates = {};
+        settled.forEach((result, idx) => {
+          if (result.status === "fulfilled" && result.value) {
+            updates[batch[idx]] = result.value;
+          }
+        });
+
+        if (Object.keys(updates).length > 0) {
+          setMetadataMap((prev) => ({ ...prev, ...updates }));
+        }
+      }
+    }
+
+    if (missing.length > 0) {
+      loadMissingBatches();
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [needsMetadata, recentMovies, apiMovies]);
+
+  useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
@@ -180,6 +257,20 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
                                   error,
                                   carouselRef,
                                 }) {
+    const visibleItems = items.filter((movie) => {
+      if (!preferences?.maxAgeRating || preferences.maxAgeRating === "all") {
+        return true;
+      }
+      const detail = metadataMap[movie.id];
+      if (!detail) return true;
+      const cert = getMovieCertification(detail);
+      return isCertificationAllowed(
+          cert,
+          preferences.maxAgeRating,
+          preferences.hideUnrated,
+      );
+    });
+
     return (
         <section className="gallery-section" aria-labelledby={headingId}>
           <div className="gallery-plaque-header">
@@ -198,7 +289,13 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
                 </p>
             )}
 
-            {!loading && !error && (
+            {!loading && !error && visibleItems.length === 0 && items.length > 0 && (
+                <p className="gallery-status" role="status">
+                  No movies in this exhibition match your current age rating filter.
+                </p>
+            )}
+
+            {!loading && !error && visibleItems.length > 0 && (
                 <div
                     className="gallery-carousel"
                     onMouseEnter={() => setPaused(keyName, true)}
@@ -224,8 +321,13 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
                       aria-label={title}
                       tabIndex={0}
                   >
-                    {items.map((movie) => {
+                    {visibleItems.map((movie) => {
                       const glowStyle = getGoldGlowStyle(movie.vote_average);
+                      const matchedPlatforms = getMatchingUserPlatforms(
+                          metadataMap[movie.id],
+                          preferences?.streamingPlatforms,
+                      );
+
                       return (
                           <Link
                               className="gallery-card"
@@ -244,6 +346,32 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
                               ) : (
                                   <div className="poster-fallback">
                                     Poster unavailable
+                                  </div>
+                              )}
+
+                              {matchedPlatforms.length > 0 && (
+                                  <div
+                                      className="streaming-match-badge"
+                                      title={`Included with your ${matchedPlatforms
+                                          .map((p) => p.label)
+                                          .join(", ")}`}
+                                  >
+                                    {matchedPlatforms.slice(0, 3).map((platform) =>
+                                            platform.logoPath ? (
+                                                <img
+                                                    key={platform.id}
+                                                    src={`https://image.tmdb.org/t/p/w45${platform.logoPath}`}
+                                                    alt={platform.label}
+                                                />
+                                            ) : (
+                                                <span
+                                                    key={platform.id}
+                                                    className="streaming-match-fallback"
+                                                >
+                                  {platform.label.slice(0, 2)}
+                                </span>
+                                            ),
+                                    )}
                                   </div>
                               )}
                             </div>
@@ -301,6 +429,7 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
           carouselRef: movieCarouselRef,
         })}
 
+        <MovieNews />
 
         <div className="container home-extras">
           <ReviewForm movies={movies} onAddReview={addReview} />
@@ -316,7 +445,10 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
               reviews={[...reviews, ...userReviews]}
           />
 
-          <section className="mv-community" aria-labelledby="home-community-title">
+          <section
+              className="mv-community"
+              aria-labelledby="home-community-title"
+          >
             <header className="mv-community-header">
               <div>
                 <p className="mv-eyebrow">THE COMMUNITY VAULT</p>
@@ -328,32 +460,32 @@ export default function HomePage({ reviews, addReview, saveFailed }) {
             </header>
 
             {communityStatus === "loading" && (
-              <p role="status">Loading member reviews…</p>
+                <p role="status">Loading member reviews…</p>
             )}
             {communityStatus === "error" && (
-              <p role="alert">Member reviews are unavailable right now.</p>
+                <p role="alert">Member reviews are unavailable right now.</p>
             )}
             {communityStatus === "ready" && communityReviews.length === 0 && (
-              <p className="mv-empty">
-                No member reviews yet. Choose a movie above and be the first.
-              </p>
+                <p className="mv-empty">
+                  No member reviews yet. Choose a movie above and be the first.
+                </p>
             )}
             {communityStatus === "ready" && communityReviews.length > 0 && (
-              <div className="mv-review-grid mv-home-review-grid">
-                {communityReviews.map((review) => (
-                  <MovieVaultReviewCard
-                    key={review.id}
-                    review={review}
-                    showMovieLink
-                  />
-                ))}
-              </div>
+                <div className="mv-review-grid mv-home-review-grid">
+                  {communityReviews.map((review) => (
+                      <MovieVaultReviewCard
+                          key={review.id}
+                          review={review}
+                          showMovieLink
+                      />
+                  ))}
+                </div>
             )}
           </section>
 
           <CriticReviews reviews={criticReviews} />
-          <HomeSection title="Popular Lists" items={lists} />
-          <HomeSection title="Upcoming Removals & Additions" items={updates} />
+          {/*<HomeSection title="Popular Lists" items={lists} />*/}
+          {/*<HomeSection title="Upcoming Removals & Additions" items={updates} />*/}
         </div>
       </>
   );

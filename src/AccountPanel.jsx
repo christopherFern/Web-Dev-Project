@@ -1,9 +1,18 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabaseClient.js";
+import {
+  AGE_RATING_OPTIONS,
+  STREAMING_PLATFORMS,
+} from "./useUserPreferences.js";
 
 const usernameRule = /^[A-Za-z0-9_]{3,24}$/;
 
-export default function AccountPanel() {
+export default function AccountPanel({
+                                       preferences,
+                                       onTogglePlatform,
+                                       onChangeMaxRating,
+                                       onChangeHideUnrated,
+                                     }) {
   const [user, setUser] = useState(null);
   const [mode, setMode] = useState("sign-in");
   const [email, setEmail] = useState("");
@@ -247,6 +256,66 @@ export default function AccountPanel() {
         <p className="mv-message" role="status">
           {message}
         </p>
+      )}
+
+      {preferences && (
+          <div className="mv-preferences-section">
+            <h4 className="mv-pref-heading">Viewing Preferences</h4>
+
+            <div className="mv-pref-group">
+              <label className="mv-pref-label" htmlFor="mv-age-rating-select">
+                Max Age Rating
+              </label>
+              <select
+                  id="mv-age-rating-select"
+                  className="mv-pref-select"
+                  value={preferences.maxAgeRating}
+                  onChange={(e) => onChangeMaxRating?.(e.target.value)}
+              >
+                {AGE_RATING_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                ))}
+              </select>
+
+              {preferences.maxAgeRating !== "all" && (
+                  <label className="mv-pref-checkbox">
+                    <input
+                        type="checkbox"
+                        checked={preferences.hideUnrated}
+                        onChange={(e) => onChangeHideUnrated?.(e.target.checked)}
+                    />
+                    <span>Also hide unrated / TBA movies</span>
+                  </label>
+              )}
+            </div>
+
+            <div className="mv-pref-group">
+              <span className="mv-pref-label">My Streaming Platforms</span>
+              <p className="mv-pref-hint">
+                Highlights movies included with your subscriptions.
+              </p>
+              <div className="mv-platform-grid">
+                {STREAMING_PLATFORMS.map((platform) => {
+                  const selected = preferences.streamingPlatforms.includes(
+                      platform.id,
+                  );
+                  return (
+                      <button
+                          key={platform.id}
+                          type="button"
+                          className={`mv-platform-pill ${selected ? "is-selected" : ""}`}
+                          aria-pressed={selected}
+                          onClick={() => onTogglePlatform?.(platform.id)}
+                      >
+                        {platform.label}
+                      </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
       )}
     </div>
   );

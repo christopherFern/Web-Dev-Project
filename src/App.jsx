@@ -1,21 +1,63 @@
-import { useState } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import useSavedReviews from "./useSavedReviews.js";
 import useMovieLists from "./useMovieLists.js";
-import AccountMenu from "./AccountMenu.jsx";
 import HomePage from "./HomePage.jsx";
 import MovieDetailPage from "./MovieDetailPage.jsx";
 import ListsPage from "./ListsPage.jsx";
 import MovieSearch from "./MovieSearch.jsx";
+import AccountMenu from "./AccountMenu.jsx";
+import useUserPreferences from "./useUserPreferences.js";
 
 export default function App() {
     const { reviews, addReview, saveFailed } = useSavedReviews();
-    const { lists, createList, toggleMovieInList, deleteList } = useMovieLists();
+    const {
+        lists,
+        createList,
+        renameList,
+        toggleMovieInList,
+        deleteList,
+        reorderLists,
+        moveMovieInLists,
+    } = useMovieLists();
+    const {
+        preferences,
+        togglePlatform,
+        setMaxAgeRating,
+        setHideUnrated,
+    } = useUserPreferences();
+    const location = useLocation();
+    const isListsPage = location.pathname === "/lists";
     const [searchOpen, setSearchOpen] = useState(false);
+    const [createListOpen, setCreateListOpen] = useState(false);
     const [accountOpen, setAccountOpen] = useState(false);
+    const [newListName, setNewListName] = useState("");
+    const createInputRef = useRef(null);
 
-    function closeSearch() {
+
+    useEffect(() => {
         setSearchOpen(false);
+        setCreateListOpen(false);
+    }, [location.pathname]);
+
+    useEffect(() => {
+        if (createListOpen) {
+            createInputRef.current?.focus();
+        }
+    }, [createListOpen]);
+
+    function closeDrawers() {
+        setSearchOpen(false);
+        setCreateListOpen(false);
+    }
+
+    function handleCreateListSubmit(e) {
+        e.preventDefault();
+        const trimmed = newListName.trim();
+        if (!trimmed) return;
+        createList(trimmed);
+        setNewListName("");
+        setCreateListOpen(false);
     }
 
     return (
@@ -23,30 +65,93 @@ export default function App() {
             <header className="site-header">
                 <nav className="louvre-nav" aria-label="Main navigation">
                     <div className="nav-left">
-                        <button
-                            type="button"
-                            className={`nav-action ${searchOpen ? "is-active" : ""}`}
-                            onClick={() => setSearchOpen((prev) => !prev)}
-                            aria-expanded={searchOpen}
-                            aria-controls="global-search-drawer"
-                        >
-                            SEARCH
-                        </button>
+                        {isListsPage ? (
+                            <button
+                                type="button"
+                                className={`nav-action ${createListOpen ? "is-active" : ""}`}
+                                onClick={() => {
+                                    setCreateListOpen((prev) => !prev);
+                                    setAccountOpen(false);
+                                }}
+                                aria-expanded={createListOpen}
+                                aria-controls="create-list-drawer"
+                            >
+                                CREATE LIST
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                className={`nav-action ${searchOpen ? "is-active" : ""}`}
+                                onClick={() => {
+                                    setSearchOpen((prev) => !prev);
+                                    setAccountOpen(false);
+                                }}
+                                aria-expanded={searchOpen}
+                                aria-controls="global-search-drawer"
+                            >
+                                SEARCH
+                            </button>
+                        )}
                     </div>
 
-                    <Link className="nav-brand" to="/" onClick={closeSearch}>
+                    <Link className="nav-brand" to="/" onClick={closeDrawers}>
                         MOVIE VAULT
                     </Link>
 
                     <div className="nav-right">
-                        <Link className="nav-action" to="/lists" onClick={closeSearch}>
+                        <AccountMenu
+                            open={accountOpen}
+                            onOpenChange={(nextOpen) => {
+                                setAccountOpen(nextOpen);
+                                if (nextOpen) closeDrawers();
+                            }}
+                            preferences={preferences}
+                            onTogglePlatform={togglePlatform}
+                            onChangeMaxRating={setMaxAgeRating}
+                            onChangeHideUnrated={setHideUnrated}
+                        />
+                        <Link className="nav-action" to="/lists" onClick={closeDrawers}>
                             MY LIST
                         </Link>
-                        <AccountMenu open={accountOpen} onOpenChange={setAccountOpen} />
                     </div>
                 </nav>
 
-                {searchOpen && <MovieSearch onClose={closeSearch} />}
+                {!isListsPage && searchOpen && (
+                    <MovieSearch
+                        onClose={() => setSearchOpen(false)}
+                        preferences={preferences}
+                    />
+                )}
+
+                {isListsPage && createListOpen && (
+                    <div id="create-list-drawer" className="search-drawer">
+                        <form
+                            className="search-drawer-inner"
+                            onSubmit={handleCreateListSubmit}
+                        >
+                            <input
+                                ref={createInputRef}
+                                className="drawer-search-input"
+                                type="text"
+                                value={newListName}
+                                onChange={(e) => setNewListName(e.target.value)}
+                                placeholder="ENTER NEW LIST NAME"
+                                aria-label="Enter new list name"
+                            />
+                            <button type="submit" className="vault-btn">
+                                CREATE
+                            </button>
+                            <button
+                                type="button"
+                                className="drawer-close-btn"
+                                onClick={() => setCreateListOpen(false)}
+                                aria-label="Close create list bar"
+                            >
+                                &times;
+                            </button>
+                        </form>
+                    </div>
+                )}
             </header>
 
             <main>
@@ -58,6 +163,7 @@ export default function App() {
                                 reviews={reviews}
                                 addReview={addReview}
                                 saveFailed={saveFailed}
+                                preferences={preferences}
                             />
                         }
                     />
@@ -69,21 +175,24 @@ export default function App() {
                                 createList={createList}
                                 toggleMovieInList={toggleMovieInList}
                                 reviews={reviews}
-                                onRequestSignIn={() => setAccountOpen(true)}
                             />
                         }
                     />
                     <Route
                         path="/lists"
                         element={
-                            <div className="container page-content">
-                                <ListsPage
-                                    lists={lists}
-                                    createList={createList}
-                                    toggleMovieInList={toggleMovieInList}
-                                    deleteList={deleteList}
-                                />
-                            </div>
+                            <ListsPage
+                                lists={lists}
+                                createList={createList}
+                                renameList={renameList}
+                                toggleMovieInList={toggleMovieInList}
+                                deleteList={deleteList}
+                                reorderLists={reorderLists}
+                                moveMovieInLists={moveMovieInLists}
+                                reviews={reviews}
+                                preferences={preferences}
+                                onOpenAccount={() => setAccountOpen(true)}
+                            />
                         }
                     />
                     <Route
