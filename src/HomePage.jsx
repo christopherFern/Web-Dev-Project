@@ -1,8 +1,5 @@
 import HomeSection from "./HomeSection.jsx";
-import ReviewSection from "./ReviewSection.jsx";
-import { userReviews, criticReviews } from "./reviews.js";
-import { movies } from "./movies.js";
-import ReviewForm from "./ReviewForm.jsx";
+import { criticReviews } from "./reviews.js";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import CriticReviews from "./criticReviews.jsx";
@@ -41,12 +38,7 @@ function formatReleaseDate(dateString) {
   return dateString.slice(0, 4);
 }
 
-export default function HomePage({
-                                   reviews,
-                                   addReview,
-                                   saveFailed,
-                                   preferences,
-                                 }) {
+export default function HomePage() {
   const [apiMovies, setApiMovies] = useState([]);
   const [loadingMovies, setLoadingMovies] = useState(true);
   const [movieError, setMovieError] = useState("");
@@ -432,23 +424,7 @@ export default function HomePage({
         <MovieNews />
 
         <div className="container home-extras">
-          <ReviewForm movies={movies} onAddReview={addReview} />
-          {saveFailed && (
-              <p role="status">
-                Your review is visible, but this browser could not save it for
-                later.
-              </p>
-          )}
-
-          <ReviewSection
-              title="Popular User Reviews This Week"
-              reviews={[...reviews, ...userReviews]}
-          />
-
-          <section
-              className="mv-community"
-              aria-labelledby="home-community-title"
-          >
+          <section className="mv-community" aria-labelledby="home-community-title">
             <header className="mv-community-header">
               <div>
                 <p className="mv-eyebrow">THE COMMUNITY VAULT</p>

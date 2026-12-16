@@ -1,40 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
 import MovieVaultReviewCard from "./MovieVaultReviewCard.jsx";
 import MovieVaultReviewForm from "./MovieVaultReviewForm.jsx";
-import { loadMovieVaultReviews } from "./reviewDatabase.js";
 
 export default function MovieVaultReviews({
   movieId,
   movieTitle,
   onRequestSignIn,
+  reviews,
+  status,
+  onSaved,
+  onRetry,
 }) {
-  const [reviews, setReviews] = useState([]);
-  const [status, setStatus] = useState("loading");
-  const [refresh, setRefresh] = useState(0);
-
-  const reload = useCallback(() => {
-    setRefresh((value) => value + 1);
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    setStatus("loading");
-
-    loadMovieVaultReviews(movieId)
-      .then((results) => {
-        if (!active) return;
-        setReviews(results);
-        setStatus("ready");
-      })
-      .catch(() => {
-        if (active) setStatus("error");
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [movieId, refresh]);
-
   return (
     <section className="mv-community" aria-labelledby="mv-community-title">
       <header className="mv-community-header">
@@ -55,7 +30,7 @@ export default function MovieVaultReviews({
         <MovieVaultReviewForm
           movieId={movieId}
           movieTitle={movieTitle}
-          onSaved={reload}
+          onSaved={onSaved}
           onRequestSignIn={onRequestSignIn}
         />
       </div>
@@ -70,7 +45,7 @@ export default function MovieVaultReviews({
         {status === "error" && (
           <div role="alert">
             <p>Could not load MovieVault reviews.</p>
-            <button className="mv-secondary" type="button" onClick={reload}>
+            <button className="mv-secondary" type="button" onClick={onRetry}>
               Try again
             </button>
           </div>
