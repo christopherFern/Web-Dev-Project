@@ -4,6 +4,7 @@ export default function MovieVaultReviewCard({
   review,
   showMovieLink = false,
 }) {
+  const rating = Number(review.rating);
   return (
     <article className="mv-member-review">
       {showMovieLink && (
@@ -14,9 +15,26 @@ export default function MovieVaultReviewCard({
 
       <div className="mv-member-review-meta">
         <strong>@{review.author}</strong>
-        <span role="img" aria-label={`${review.rating} out of 5 stars`}>
-          {"★".repeat(review.rating)}
-          {"☆".repeat(5 - review.rating)}
+        <span
+          className="mv-rating-stars"
+          role="img"
+          aria-label={`${rating} out of 5 stars`}
+        >
+          {[1, 2, 3, 4, 5].map((star) => (
+            <span
+              key={star}
+              aria-hidden="true"
+              className={
+                rating >= star
+                  ? "mv-star-full"
+                  : rating >= star - 0.5
+                    ? "mv-star-half"
+                    : "mv-star-empty"
+              }
+            >
+              ★
+            </span>
+          ))}
         </span>
       </div>
 
