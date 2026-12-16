@@ -1,24 +1,52 @@
+import { useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import useSavedReviews from "./useSavedReviews.js";
 import useMovieLists from "./useMovieLists.js";
 import HomePage from "./HomePage.jsx";
 import MovieDetailPage from "./MovieDetailPage.jsx";
 import ListsPage from "./ListsPage.jsx";
+import MovieSearch from "./MovieSearch.jsx";
 
 export default function App() {
     const { reviews, addReview, saveFailed } = useSavedReviews();
     const { lists, createList, toggleMovieInList, deleteList } = useMovieLists();
+    const [searchOpen, setSearchOpen] = useState(false);
+
+    function closeSearch() {
+        setSearchOpen(false);
+    }
 
     return (
         <>
-            <nav>
-                <div className="container nav-content">
-                    <Link to="/">Main Page</Link>
-                    <Link to="/lists">My Lists</Link>
-                </div>
-            </nav>
+            <header className="site-header">
+                <nav className="louvre-nav" aria-label="Main navigation">
+                    <div className="nav-left">
+                        <button
+                            type="button"
+                            className={`nav-action ${searchOpen ? "is-active" : ""}`}
+                            onClick={() => setSearchOpen((prev) => !prev)}
+                            aria-expanded={searchOpen}
+                            aria-controls="global-search-drawer"
+                        >
+                            SEARCH
+                        </button>
+                    </div>
 
-            <main className="container">
+                    <Link className="nav-brand" to="/" onClick={closeSearch}>
+                        MOVIE VAULT
+                    </Link>
+
+                    <div className="nav-right">
+                        <Link className="nav-action" to="/lists" onClick={closeSearch}>
+                            MY LIST
+                        </Link>
+                    </div>
+                </nav>
+
+                {searchOpen && <MovieSearch onClose={closeSearch} />}
+            </header>
+
+            <main>
                 <Routes>
                     <Route
                         path="/"
@@ -37,21 +65,31 @@ export default function App() {
                                 lists={lists}
                                 createList={createList}
                                 toggleMovieInList={toggleMovieInList}
+                                reviews={reviews}
                             />
                         }
                     />
                     <Route
                         path="/lists"
                         element={
-                            <ListsPage
-                                lists={lists}
-                                createList={createList}
-                                toggleMovieInList={toggleMovieInList}
-                                deleteList={deleteList}
-                            />
+                            <div className="container page-content">
+                                <ListsPage
+                                    lists={lists}
+                                    createList={createList}
+                                    toggleMovieInList={toggleMovieInList}
+                                    deleteList={deleteList}
+                                />
+                            </div>
                         }
                     />
-                    <Route path="*" element={<p>Page not found.</p>} />
+                    <Route
+                        path="*"
+                        element={
+                            <div className="container page-content">
+                                <p>Page not found.</p>
+                            </div>
+                        }
+                    />
                 </Routes>
             </main>
         </>
