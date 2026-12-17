@@ -8,7 +8,7 @@
 | -------- | ---------------- |
 | Ryan Warrener 100871033 | Movie Search and results |
 | Christopher Fernandes 100864284 | Movie representation and details      |
-| Brayden Johnson 100832373 | Favourites and saved movies |
+| ~~Brayden Johnson 100832373~~ | ~~Favourites and saved movies~~ |
 | Kishawn Wynter 100876556 | Ratings and reviews |
 
 ## Topic
@@ -76,6 +76,10 @@ Two inspirations from this project are letterboxd and IMDB. One way we will diff
 ## Figma Sketch
 <img width="508" height="369" alt="image" src="https://github.com/user-attachments/assets/a32186f9-348e-4ae0-9931-c9e0717db54d" />
 
+![img.png](sketches/img.png)
+![img.png](sketches/img2.png)
+![img.png](sketches/img3.png)
+![img.png](sketches/img4.png)
 
 ## Live URL
 - [MovieVault](https://web-dev-project-weld.vercel.app/)
